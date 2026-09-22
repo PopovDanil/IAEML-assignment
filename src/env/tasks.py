@@ -1,7 +1,7 @@
-import chex
-from jax import numpy as jnp
 from dataclasses import dataclass, field
 
+import chex
+from jax import numpy as jnp
 
 # Define any 10x20 map
 MAPS = [

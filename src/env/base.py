@@ -1,15 +1,14 @@
-import jax
-from jax import numpy as jnp
-import equinox
-import chex
-
 from functools import partial
-from typing import Tuple, Dict, Any
+from typing import Any
 
+import chex
+import equinox
+import jax
 import numpy as np
+from jax import numpy as jnp
+from utils import utils
 
 from env.tasks import BaseTaskSampler
-from utils import utils
 
 # NOTE:
 # All colliders are modeled as cicles of radius 1!
@@ -27,21 +26,16 @@ PATHFINDING_MOVES_DIAG = jnp.array(
     [[1, 1], [-1, -1], [-1, 1], [1, -1]], dtype=jnp.float32
 )
 
-# TODO: collision
-# TODO: observation. why ray is flat
-# TODO: termination
-# TODO: reset, autoreset wrapper
-
 
 # env params
 class BaseEnvParams(equinox.Module):
     max_steps_in_episode: int
     fps: int
     step_size: int
-    map_height_width: Tuple[int, int]
+    map_height_width: tuple[int, int]
     # Discritized version of the map. used to find a path
-    nav_grid_shape_dtype: Tuple[chex.Shape, chex.ArrayDType]
-    path_array_shape_dtype: Tuple[chex.Shape, chex.ArrayDType]
+    nav_grid_shape_dtype: tuple[chex.Shape, chex.ArrayDType]
+    path_array_shape_dtype: tuple[chex.Shape, chex.ArrayDType]
     # Time discretization step size
     discretization_scale: int
     num_ray_sensors: int
@@ -106,13 +100,12 @@ class BaseEnv:
         num_ray_sensors: float = NUM_RAY_SENSORS,
         fov: float = FOV,
         fps: float = FPS,
-    ) -> Tuple[BaseEnvParams, BaseEnvState]:
+    ) -> tuple[BaseEnvParams, BaseEnvState]:
 
         if discretization_scale != 1:
             raise Exception("discretization_scale != 1 is not implemented!")
 
         task = BaseTaskSampler(map_id)
-        # TODO: get map height and width
         env_params = BaseEnvParams(
             max_steps_in_episode=max_steps,
             fps=fps,
@@ -168,7 +161,7 @@ class BaseEnv:
     @partial(jax.jit, static_argnames=("env_params",))
     def reset(
         key: chex.PRNGKey, env_params: BaseEnvParams, init_state: BaseEnvState | None
-    ) -> Tuple[chex.Array, BaseEnvState]:
+    ) -> tuple[chex.Array, BaseEnvState]:
 
         if init_state is not None:
             state = init_state
@@ -184,8 +177,8 @@ class BaseEnv:
         env_state: BaseEnvState,
         action: chex.Scalar | chex.Array,
         env_params: BaseEnvParams,
-    ) -> Tuple[
-        chex.Array, BaseEnvState, chex.Scalar | chex.Array, chex.Array, Dict[Any, Any]
+    ) -> tuple[
+        chex.Array, BaseEnvState, chex.Scalar | chex.Array, chex.Array, dict[Any, Any]
     ]:
         # concatenate static and dynamic obstacles
         obstacles = jnp.concatenate(
@@ -294,7 +287,7 @@ class BaseEnv:
 
     def _check_collisions(agent_pos, obstacles, circle_radius=RADIUS) -> chex.Array:
         distances = jnp.linalg.norm(agent_pos - obstacles, axis=1)
-        
+
         is_colliding = distances < circle_radius - 1e-4 # give some room
         return jnp.any(is_colliding)
 
@@ -437,8 +430,8 @@ class BaseEnv:
 
         # create empty navigation grid
         shape, dtype = env_params.nav_grid_shape_dtype
-        navigation_grid = jnp.zeros(shape=shape, dtype=jnp.int16)
-        V = jnp.zeros_like(navigation_grid, dtype=jnp.int16)
+        navigation_grid = jnp.zeros(shape=shape, dtype=jnp.int8)
+        V = jnp.zeros_like(navigation_grid, dtype=jnp.int8)
 
         navigation_grid = navigation_grid.at[
             obstacle_poses[:, 0], obstacle_poses[:, 1]
@@ -451,9 +444,7 @@ class BaseEnv:
         # put discritized circles (rounded up) on navivation grid around each onstacle pos
         # to have proper navigation grid, we need to set the radius as 2
         # since we are modeling the agent as a point.
-        # TODO: make this static somehow
-        radius = 2 * env_params.discretization_scale - 1  # Not of jax type, but static!
-        # radius = 1 * env_params.discretization_scale  # Not of jax type, but static!
+        radius = 2 * env_params.discretization_scale - 1
 
         def make_circle_mask(radius):
             side = 2 * radius + 1
@@ -464,8 +455,8 @@ class BaseEnv:
 
         # Generate kernel
         circle_mask = make_circle_mask(radius).astype(
-            jnp.int16
-        )  # since both V and nav_grid are int16
+            jnp.int8
+        )  # CuDNN requires int8 for integer convolutions
         ## Follow NCHW formal i.e. (batch, channels, height, width)
         # jax.debug.print("kernel={x}", x=circle_mask)
         kernel = circle_mask[None, None, :, :]

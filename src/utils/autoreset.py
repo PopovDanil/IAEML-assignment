@@ -1,10 +1,8 @@
-import jax
+
 import chex
 import equinox
-
-from typing import Tuple
-
-from env.base import BaseEnvParams, BaseEnvState, BaseEnv
+import jax
+from env.base import BaseEnv, BaseEnvParams, BaseEnvState
 
 
 class AutoResetWrapper(equinox.Module):
@@ -19,7 +17,7 @@ class AutoResetWrapper(equinox.Module):
         *args
         # env_params: BaseEnvParams,
         # init_state: BaseEnvState | None,
-    ) -> Tuple[chex.Array, BaseEnvState]:
+    ) -> tuple[chex.Array, BaseEnvState]:
         # Just call original reset
         jax.debug.print("Autoreset!")
         obs, state = self.env.reset(key, self.env_params, self.init_state)
@@ -33,7 +31,7 @@ class AutoResetWrapper(equinox.Module):
         action: chex.Array,
         *args
         # env_params: BaseEnvParams,
-    ) -> Tuple[chex.Array, BaseEnvState, chex.Scalar, BaseEnvState, dict]:
+    ) -> tuple[chex.Array, BaseEnvState, chex.Scalar, BaseEnvState, dict]:
         """
         Returns: obs, state, reward, done, info
         But auto-resets if done=True

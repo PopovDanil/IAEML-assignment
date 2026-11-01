@@ -1,0 +1,118 @@
+{
+  "seed": 42,
+  "standard": {
+    "outcome": "success",
+    "return": 229.4027265869081,
+    "length": 247
+  },
+  "randomised": {
+    "episodes": 20,
+    "success_rate": 1.0,
+    "collision_rate": 0.0,
+    "timeout_rate": 0.0,
+    "mean_return": 229.68438003810007,
+    "mean_length": 229.95
+  },
+  "episodes": [
+    {
+      "outcome": "success",
+      "return": 228.84651592141017,
+      "length": 244
+    },
+    {
+      "outcome": "success",
+      "return": 229.43421320151538,
+      "length": 239
+    },
+    {
+      "outcome": "success",
+      "return": 230.76530918409117,
+      "length": 219
+    },
+    {
+      "outcome": "success",
+      "return": 230.10355054889806,
+      "length": 216
+    },
+    {
+      "outcome": "success",
+      "return": 229.90460581076331,
+      "length": 214
+    },
+    {
+      "outcome": "success",
+      "return": 228.89825546182692,
+      "length": 238
+    },
+    {
+      "outcome": "success",
+      "return": 229.36540212319233,
+      "length": 245
+    },
+    {
+      "outcome": "success",
+      "return": 229.34965333435684,
+      "length": 217
+    },
+    {
+      "outcome": "success",
+      "return": 229.82099094917066,
+      "length": 224
+    },
+    {
+      "outcome": "success",
+      "return": 228.81875069218222,
+      "length": 244
+    },
+    {
+      "outcome": "success",
+      "return": 228.9214667689521,
+      "length": 239
+    },
+    {
+      "outcome": "success",
+      "return": 230.56010506674647,
+      "length": 219
+    },
+    {
+      "outcome": "success",
+      "return": 230.46879116084892,
+      "length": 216
+    },
+    {
+      "outcome": "success",
+      "return": 230.5499693939928,
+      "length": 222
+    },
+    {
+      "outcome": "success",
+      "return": 229.1283942136215,
+      "length": 240
+    },
+    {
+      "outcome": "success",
+      "return": 229.91777291463222,
+      "length": 232
+    },
+    {
+      "outcome": "success",
+      "return": 230.12391114898492,
+      "length": 216
+    },
+    {
+      "outcome": "success",
+      "return": 229.8499270118773,
+      "length": 232
+    },
+    {
+      "outcome": "success",
+      "return": 229.37089768773876,
+      "length": 245
+    },
+    {
+      "outcome": "success",
+      "return": 229.4891181671992,
+      "length": 238
+    }
+  ]
+}

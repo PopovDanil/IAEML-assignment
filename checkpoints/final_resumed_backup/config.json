@@ -1,0 +1,30 @@
+{
+  "seed": 42,
+  "algorithm": "PPO",
+  "obs_size": 71,
+  "action_size": 2,
+  "updates": 4000,
+  "resume": "/tmp/opencode/pilot2/model.eqx",
+  "gamma": 0.995,
+  "lam": 0.95,
+  "clip_eps": 0.2,
+  "value_clip_eps": 0.2,
+  "vf_coef": 0.5,
+  "ent_coef": 0.005,
+  "lr": 0.0003,
+  "max_grad_norm": 0.5,
+  "num_epochs": 4,
+  "num_minibatches": 4,
+  "num_envs": 128,
+  "num_steps": 64,
+  "hidden_size": 128,
+  "depth": 2,
+  "env": {
+    "map_id": 1,
+    "max_steps": 600,
+    "path_length": 100,
+    "fps": 60,
+    "num_ray_sensors": 32,
+    "perception_radius": 5.0
+  }
+}

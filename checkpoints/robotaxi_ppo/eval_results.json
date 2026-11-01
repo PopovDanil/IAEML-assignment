@@ -1,0 +1,268 @@
+{
+  "seed": 42,
+  "standard": {
+    "outcome": "success",
+    "return": 199.52565891470294,
+    "length": 246
+  },
+  "randomised": {
+    "episodes": 50,
+    "success_rate": 1.0,
+    "collision_rate": 0.0,
+    "timeout_rate": 0.0,
+    "mean_return": 200.21511577312603,
+    "mean_length": 225.18
+  },
+  "episodes": [
+    {
+      "outcome": "success",
+      "return": 200.09984972223174,
+      "length": 244
+    },
+    {
+      "outcome": "success",
+      "return": 199.79198973614257,
+      "length": 238
+    },
+    {
+      "outcome": "success",
+      "return": 200.297672235989,
+      "length": 216
+    },
+    {
+      "outcome": "success",
+      "return": 200.58887554111425,
+      "length": 213
+    },
+    {
+      "outcome": "success",
+      "return": 200.7948888092069,
+      "length": 210
+    },
+    {
+      "outcome": "success",
+      "return": 200.14848965057172,
+      "length": 237
+    },
+    {
+      "outcome": "success",
+      "return": 200.10587557882536,
+      "length": 243
+    },
+    {
+      "outcome": "success",
+      "return": 200.44838973099831,
+      "length": 213
+    },
+    {
+      "outcome": "success",
+      "return": 200.6481110668974,
+      "length": 222
+    },
+    {
+      "outcome": "success",
+      "return": 199.91369798325468,
+      "length": 243
+    },
+    {
+      "outcome": "success",
+      "return": 200.04926716943737,
+      "length": 238
+    },
+    {
+      "outcome": "success",
+      "return": 200.6381474902155,
+      "length": 216
+    },
+    {
+      "outcome": "success",
+      "return": 200.32715577539057,
+      "length": 213
+    },
+    {
+      "outcome": "success",
+      "return": 200.12909876357298,
+      "length": 219
+    },
+    {
+      "outcome": "success",
+      "return": 199.77756700885948,
+      "length": 239
+    },
+    {
+      "outcome": "success",
+      "return": 200.45588789565954,
+      "length": 230
+    },
+    {
+      "outcome": "success",
+      "return": 200.30174144054763,
+      "length": 213
+    },
+    {
+      "outcome": "success",
+      "return": 200.18377579038497,
+      "length": 230
+    },
+    {
+      "outcome": "success",
+      "return": 199.79134462273214,
+      "length": 243
+    },
+    {
+      "outcome": "success",
+      "return": 200.19972778856754,
+      "length": 237
+    },
+    {
+      "outcome": "success",
+      "return": 200.03153040807229,
+      "length": 232
+    },
+    {
+      "outcome": "success",
+      "return": 200.6293543697102,
+      "length": 232
+    },
+    {
+      "outcome": "success",
+      "return": 200.87871153152082,
+      "length": 219
+    },
+    {
+      "outcome": "success",
+      "return": 199.8149959256407,
+      "length": 243
+    },
+    {
+      "outcome": "success",
+      "return": 199.9262527913088,
+      "length": 227
+    },
+    {
+      "outcome": "success",
+      "return": 200.15395875670947,
+      "length": 223
+    },
+    {
+      "outcome": "success",
+      "return": 200.47644159325864,
+      "length": 218
+    },
+    {
+      "outcome": "success",
+      "return": 199.97734064247925,
+      "length": 227
+    },
+    {
+      "outcome": "success",
+      "return": 200.23393507220317,
+      "length": 218
+    },
+    {
+      "outcome": "success",
+      "return": 200.4266884586541,
+      "length": 209
+    },
+    {
+      "outcome": "success",
+      "return": 200.40887847309932,
+      "length": 221
+    },
+    {
+      "outcome": "success",
+      "return": 200.07770380901638,
+      "length": 235
+    },
+    {
+      "outcome": "success",
+      "return": 199.69451839197427,
+      "length": 246
+    },
+    {
+      "outcome": "success",
+      "return": 200.4230180295417,
+      "length": 207
+    },
+    {
+      "outcome": "success",
+      "return": 200.45288000034634,
+      "length": 212
+    },
+    {
+      "outcome": "success",
+      "return": 200.10496701847296,
+      "length": 208
+    },
+    {
+      "outcome": "success",
+      "return": 200.68883152445778,
+      "length": 220
+    },
+    {
+      "outcome": "success",
+      "return": 199.63744741375558,
+      "length": 244
+    },
+    {
+      "outcome": "success",
+      "return": 199.94995090609882,
+      "length": 220
+    },
+    {
+      "outcome": "success",
+      "return": 200.1267593096709,
+      "length": 227
+    },
+    {
+      "outcome": "success",
+      "return": 200.4307741568191,
+      "length": 222
+    },
+    {
+      "outcome": "success",
+      "return": 200.26900857314467,
+      "length": 222
+    },
+    {
+      "outcome": "success",
+      "return": 200.2661905955756,
+      "length": 215
+    },
+    {
+      "outcome": "success",
+      "return": 200.20061635191087,
+      "length": 207
+    },
+    {
+      "outcome": "success",
+      "return": 199.25466095248703,
+      "length": 242
+    },
+    {
+      "outcome": "success",
+      "return": 200.65189401397947,
+      "length": 219
+    },
+    {
+      "outcome": "success",
+      "return": 199.81688151939306,
+      "length": 243
+    },
+    {
+      "outcome": "success",
+      "return": 200.19079417351168,
+      "length": 203
+    },
+    {
+      "outcome": "success",
+      "return": 200.10251583030913,
+      "length": 229
+    },
+    {
+      "outcome": "success",
+      "return": 200.76673426257912,
+      "length": 212
+    }
+  ]
+}

@@ -33,7 +33,6 @@ import pygame
 from jax import random
 
 from algorithms.networks import ActorCritic, greedy_action
-from env.base import BaseEnv
 from env.robotaxi import RobotaxiEnv
 from train import randomize_init_state
 from utils.renderer import PygameFrontend
@@ -41,21 +40,18 @@ from utils.renderer import PygameFrontend
 # ---------------------------------------------------------------------------
 # Scripted driver (`--policy path`): classical planner + pure-pursuit tracker.
 #
-# The environment's own planner treats the agent as a point, so its reference
-# path runs exactly one unit away from obstacle centres - zero margin for a
-# car that has tracking error. This driver therefore plans its own reference
-# on an inflated occupancy grid (Dijkstra, 8-connected) and tracks it with
-# pure pursuit. Nothing here is learned: it exists to show the stage-1
-# environment (dynamics, rays, moving obstacles) being driven around.
+# The environment planner already accounts for the vehicle radius. This demo
+# driver independently builds a soft-clearance Dijkstra route and tracks it
+# with pure pursuit, providing a non-learning baseline for stage 1.
 # ---------------------------------------------------------------------------
-PREFERRED_CLEARANCE = 2.0  # cells at least this far from an obstacle are preferred
+PREFERRED_CLEARANCE = 3.0  # prefer a full unit of margin beyond circle contact
 SQUEEZE_PENALTY = 6.0  # extra cost of a step taken closer than PREFERRED_CLEARANCE
-LOOKAHEAD = 3.0  # pure-pursuit target distance, map units
-TRACK_CLEARANCE = 1.05  # a target is only used if the straight line to it is this clear
-CRUISE_SPEED = 4.0  # desired speed, map units / s
+LOOKAHEAD = 5.0  # pure-pursuit target distance, scaled map units
+TRACK_CLEARANCE = 2.05  # radius-one vehicle + radius-one obstacle + margin
+CRUISE_SPEED = 6.0  # desired speed, map units / s
 STEER_GAIN = 1.4  # steering command per radian of heading error
 SPEED_GAIN = 0.5  # throttle command per unit of speed error
-SLOW_CLEAR = 1.5  # start easing off below this forward ray distance
+SLOW_CLEAR = 3.0  # start easing off below this forward configuration-space ray
 REPLAN_EVERY = 8  # moving obstacles make the route stale, so re-plan often
 
 
@@ -65,7 +61,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--ckpt", type=str, default="checkpoints/robotaxi_ppo")
     p.add_argument("--out", type=str, default=None)
     p.add_argument("--seed", type=int, default=7)
-    p.add_argument("--max-steps", type=int, default=600)
+    p.add_argument("--max-steps", type=int, default=900)
     p.add_argument("--video-fps", type=int, default=30,
                    help="playback fps; env runs at 60 steps/s so 30 = half speed")
     p.add_argument("--random-init", action="store_true",
@@ -208,7 +204,8 @@ class ScriptedDriver:
         clearance = float(magnitudes[forward].min()) if forward.any() else SLOW_CLEAR
         vmax = CRUISE_SPEED if clearance >= SLOW_CLEAR else CRUISE_SPEED * max(
             clearance / SLOW_CLEAR, 0.2)
-        throttle = float(np.clip(SPEED_GAIN * (vmax - state.agent_velocity), 0.0, 1.0))
+        # Negative throttle is active braking under the continuous dynamics.
+        throttle = float(np.clip(SPEED_GAIN * (vmax - state.agent_velocity), -1.0, 1.0))
         return jnp.array([throttle, steer], dtype=jnp.float32)
 
 
@@ -239,8 +236,8 @@ def main():
         model, config = load_policy(ckpt_dir)
         env_cfg = config["env"]
     else:
-        env_cfg = {"map_id": 1, "max_steps": 600, "path_length": 100, "fps": 60,
-                   "num_ray_sensors": 32, "perception_radius": 5.0}
+        env_cfg = {"map_id": 1, "max_steps": 900, "path_length": 100, "fps": 60,
+                   "num_ray_sensors": 32, "perception_radius": 8.0}
 
     out_path = Path(args.out or f"results/assignment_{'2_ppo' if args.policy == 'ppo' else '1_environment'}.mp4")
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -290,14 +287,8 @@ def main():
 
             length = step + 1
             if bool(done):
-                goal = BaseEnv._check_goal(frontend.state.agent_pos, frontend.state.goal_pos)
-                obstacles = jnp.concatenate(
-                    [frontend.state.static_obstacles, frontend.state.kinematic_obstacles],
-                    axis=0,
-                )
-                collision = BaseEnv._check_collisions(frontend.state.agent_pos, obstacles)
-                outcome = "success" if bool(goal) else (
-                    "collision" if bool(collision) else "timeout"
+                outcome = "success" if bool(frontend.info["goal_reached"]) else (
+                    "collision" if bool(frontend.info["collision"]) else "timeout"
                 )
                 break
     finally:

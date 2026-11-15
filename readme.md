@@ -70,9 +70,9 @@ driven around (bicycle dynamics, perception rays, moving obstacles) without any
 learning involved:
 
 ```bash
-python src/record.py --policy path --seed 7 --max-steps 600 \
+python src/record.py --policy path --seed 7 --max-steps 900 \
     --out results/assignment_1_environment.mp4
-# -> policy=path seed=7 outcome=success steps=450
+# -> policy=path seed=7 outcome=success steps=853
 ```
 
 ## Assignment 2 - ML
@@ -81,16 +81,16 @@ Report: [`report/assignment_2.md`](report/assignment_2.md)
 Video: [`results/assignment_2_ppo.mp4`](results/assignment_2_ppo.mp4)
 Curve: [`results/learning_curve.png`](results/learning_curve.png)
 
-Train, evaluate and record (about 7 minutes on a GPU for the two training
+Train, evaluate and record (about 5.5 minutes on an RTX 4060 for the two training
 stages):
 
 ```bash
 # train: warm-up + main phase, seed 42
-python src/train.py --seed 42 --updates 400  --log-every 100 --out /tmp/pilot
-python src/train.py --seed 42 --updates 4000 --log-every 200 \
-    --resume /tmp/pilot/model.eqx --out checkpoints/robotaxi_ppo
+python src/train.py --seed 42 --updates 400 --log-every 50 --out /tmp/iaeml_scaled_pilot
+python src/train.py --seed 42 --updates 2000 --log-every 100 \
+    --resume /tmp/iaeml_scaled_pilot/model.eqx --out checkpoints/robotaxi_ppo
 
-# evaluate: 100% success over 50 randomised episodes
+# evaluate: 1.00 success over 50 randomised episodes
 python src/eval.py --ckpt checkpoints/robotaxi_ppo --episodes 50 --seed 42
 
 # reproduce the result video and the training curve
@@ -98,10 +98,13 @@ python src/record.py --policy ppo --ckpt checkpoints/robotaxi_ppo --seed 7 \
     --out results/assignment_2_ppo.mp4
 python src/plot_history.py --ckpt checkpoints/robotaxi_ppo \
     --out results/learning_curve.png
+
+# deterministic regression tests
+JAX_PLATFORM_NAME=cpu python -m unittest discover -s tests -v
 ```
 
-Training reaches a 0.97 success rate over the last windows (best window 1.00);
-`eval.py` reports `success=1.00 collision=0.00 timeout=0.00` on 50 episodes with
+The final stochastic training window reaches 0.97 success (best window 0.99);
+`eval.py` reports `success=1.00 collision=0.00 timeout=0.00` on 50 greedy episodes with
 randomised initial states. Skipping the training step is fine - the checkpoint
 is committed - but evaluation and recording must work right after
 `pip install -r requirements.txt`.

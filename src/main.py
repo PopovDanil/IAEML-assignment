@@ -11,7 +11,7 @@ env_params, init_state = RobotaxiEnv.init_params(
     discretization_scale=1,
     path_length=100,
     fps=60,
-    perception_radius=5.0,
+    perception_radius=8.0,
     num_ray_sensors=32,
 )
 

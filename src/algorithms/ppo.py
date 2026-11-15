@@ -47,34 +47,40 @@ def compute_gae(
     rewards: jax.Array,
     values: jax.Array,
     values_next: jax.Array,
-    masks: jax.Array,
+    bootstrap_masks: jax.Array,
+    recursion_masks: jax.Array,
     gamma: float,
     lam: float,
 ) -> tuple[jax.Array, jax.Array]:
-    """Generalized Advantage Estimation.
+    """Generalized Advantage Estimation with separate bootstrap/recursion masks.
 
     Args:
         rewards: (T, N) rewards r_t.
         values: (T, N) V(s_t).
         values_next: (T, N) V(s_{t+1}) evaluated on the *raw* next observation
             (i.e. before any auto-reset).
-        masks: (T, N) 1 when the bootstrap value is valid (non-terminal),
-            0 for truly terminal states (goal reached / collision).
+        bootstrap_masks: (T, N) 1 when the bootstrap value is valid (the next
+            state is non-terminal), 0 for goal/collision states. Timeouts keep
+            mask 1 here: the state at the time limit is still a valid state.
+        recursion_masks: (T, N) 1 when the GAE recursion may continue into the
+            next stored transition, 0 whenever the episode ended for *any*
+            reason (goal, collision, or timeout). This is what stops the
+            advantage at a timeout from leaking into the auto-reset episode.
 
     Returns:
         advantages, returns, both of shape (T, N).
     """
 
     def body(adv_next, xs):
-        r, v, v_next, m = xs
-        delta = r + gamma * v_next * m - v
-        adv = delta + gamma * lam * m * adv_next
+        r, v, v_next, bootstrap, cont = xs
+        delta = r + gamma * v_next * bootstrap - v
+        adv = delta + gamma * lam * cont * adv_next
         return adv, adv
 
     _, advantages = jax.lax.scan(
         body,
         jnp.zeros_like(rewards[0]),
-        (rewards, values, values_next, masks),
+        (rewards, values, values_next, bootstrap_masks, recursion_masks),
         reverse=True,
     )
     returns = advantages + values
@@ -86,7 +92,8 @@ def make_update(cfg: PPOConfig, optimizer: optax.GradientTransformation):
 
     The returned function takes (model, opt_state, traj, rng) where `traj` is a
     dict of arrays with leading axes (T=cfg.num_steps, N=cfg.num_envs):
-        obs, next_obs, z, logp_old, reward, value, mask
+        obs, next_obs, z, logp_old, reward, value, bootstrap_mask,
+        recursion_mask
     """
 
     def update(
@@ -101,7 +108,8 @@ def make_update(cfg: PPOConfig, optimizer: optax.GradientTransformation):
             traj["reward"],
             traj["value"],
             values_next,
-            traj["mask"],
+            traj["bootstrap_mask"],
+            traj["recursion_mask"],
             cfg.gamma,
             cfg.lam,
         )

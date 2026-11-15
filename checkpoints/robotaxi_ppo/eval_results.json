@@ -2,267 +2,267 @@
   "seed": 42,
   "standard": {
     "outcome": "success",
-    "return": 199.52565891470294,
-    "length": 246
+    "return": 261.506138271885,
+    "length": 552
   },
   "randomised": {
     "episodes": 50,
     "success_rate": 1.0,
     "collision_rate": 0.0,
     "timeout_rate": 0.0,
-    "mean_return": 200.21511577312603,
-    "mean_length": 225.18
+    "mean_return": 258.54587076368045,
+    "mean_length": 529.72
   },
   "episodes": [
     {
       "outcome": "success",
-      "return": 200.09984972223174,
-      "length": 244
+      "return": 258.6379054574063,
+      "length": 546
     },
     {
       "outcome": "success",
-      "return": 199.79198973614257,
-      "length": 238
+      "return": 259.79980700369924,
+      "length": 544
     },
     {
       "outcome": "success",
-      "return": 200.297672235989,
-      "length": 216
+      "return": 258.79648963268846,
+      "length": 520
     },
     {
       "outcome": "success",
-      "return": 200.58887554111425,
-      "length": 213
+      "return": 257.90473392489366,
+      "length": 516
     },
     {
       "outcome": "success",
-      "return": 200.7948888092069,
-      "length": 210
+      "return": 256.2360600703396,
+      "length": 515
     },
     {
       "outcome": "success",
-      "return": 200.14848965057172,
-      "length": 237
+      "return": 254.56543141929433,
+      "length": 543
     },
     {
       "outcome": "success",
-      "return": 200.10587557882536,
-      "length": 243
+      "return": 258.73864427232184,
+      "length": 549
     },
     {
       "outcome": "success",
-      "return": 200.44838973099831,
-      "length": 213
+      "return": 258.2261691465974,
+      "length": 516
     },
     {
       "outcome": "success",
-      "return": 200.6481110668974,
-      "length": 222
+      "return": 260.005338313058,
+      "length": 526
     },
     {
       "outcome": "success",
-      "return": 199.91369798325468,
-      "length": 243
+      "return": 257.647841735743,
+      "length": 547
     },
     {
       "outcome": "success",
-      "return": 200.04926716943737,
-      "length": 238
+      "return": 262.10371858719736,
+      "length": 542
     },
     {
       "outcome": "success",
-      "return": 200.6381474902155,
-      "length": 216
+      "return": 259.978277574759,
+      "length": 520
     },
     {
       "outcome": "success",
-      "return": 200.32715577539057,
-      "length": 213
+      "return": 259.16667802631855,
+      "length": 516
     },
     {
       "outcome": "success",
-      "return": 200.12909876357298,
-      "length": 219
+      "return": 257.66601243033074,
+      "length": 524
     },
     {
       "outcome": "success",
-      "return": 199.77756700885948,
-      "length": 239
+      "return": 261.31500136863906,
+      "length": 542
     },
     {
       "outcome": "success",
-      "return": 200.45588789565954,
-      "length": 230
+      "return": 257.0479374411516,
+      "length": 535
     },
     {
       "outcome": "success",
-      "return": 200.30174144054763,
-      "length": 213
+      "return": 260.137717633741,
+      "length": 516
     },
     {
       "outcome": "success",
-      "return": 200.18377579038497,
-      "length": 230
+      "return": 257.7443254854297,
+      "length": 535
     },
     {
       "outcome": "success",
-      "return": 199.79134462273214,
-      "length": 243
+      "return": 257.31439189601224,
+      "length": 547
     },
     {
       "outcome": "success",
-      "return": 200.19972778856754,
-      "length": 237
+      "return": 260.98683093488216,
+      "length": 542
     },
     {
       "outcome": "success",
-      "return": 200.03153040807229,
-      "length": 232
+      "return": 257.56139439193066,
+      "length": 537
     },
     {
       "outcome": "success",
-      "return": 200.6293543697102,
-      "length": 232
+      "return": 257.2544472645968,
+      "length": 538
     },
     {
       "outcome": "success",
-      "return": 200.87871153152082,
-      "length": 219
+      "return": 256.2330132345669,
+      "length": 526
     },
     {
       "outcome": "success",
-      "return": 199.8149959256407,
-      "length": 243
+      "return": 258.3694540243596,
+      "length": 546
     },
     {
       "outcome": "success",
-      "return": 199.9262527913088,
-      "length": 227
+      "return": 258.4221230398398,
+      "length": 534
     },
     {
       "outcome": "success",
-      "return": 200.15395875670947,
-      "length": 223
+      "return": 259.20747246965766,
+      "length": 529
     },
     {
       "outcome": "success",
-      "return": 200.47644159325864,
-      "length": 218
+      "return": 255.61070034466684,
+      "length": 523
     },
     {
       "outcome": "success",
-      "return": 199.97734064247925,
-      "length": 227
+      "return": 260.0125716300681,
+      "length": 530
     },
     {
       "outcome": "success",
-      "return": 200.23393507220317,
-      "length": 218
+      "return": 257.69187910994515,
+      "length": 523
     },
     {
       "outcome": "success",
-      "return": 200.4266884586541,
-      "length": 209
+      "return": 256.4320368033368,
+      "length": 514
     },
     {
       "outcome": "success",
-      "return": 200.40887847309932,
-      "length": 221
+      "return": 259.627862165682,
+      "length": 527
     },
     {
       "outcome": "success",
-      "return": 200.07770380901638,
-      "length": 235
+      "return": 261.84246901702136,
+      "length": 541
     },
     {
       "outcome": "success",
-      "return": 199.69451839197427,
-      "length": 246
+      "return": 258.93017892329954,
+      "length": 550
     },
     {
       "outcome": "success",
-      "return": 200.4230180295417,
-      "length": 207
+      "return": 257.2096440498717,
+      "length": 512
     },
     {
       "outcome": "success",
-      "return": 200.45288000034634,
-      "length": 212
+      "return": 258.1573553115595,
+      "length": 516
     },
     {
       "outcome": "success",
-      "return": 200.10496701847296,
-      "length": 208
+      "return": 258.4951245971024,
+      "length": 511
     },
     {
       "outcome": "success",
-      "return": 200.68883152445778,
-      "length": 220
+      "return": 257.99548211717047,
+      "length": 524
     },
     {
       "outcome": "success",
-      "return": 199.63744741375558,
-      "length": 244
+      "return": 258.4507905081846,
+      "length": 549
     },
     {
       "outcome": "success",
-      "return": 199.94995090609882,
-      "length": 220
+      "return": 258.68565558618866,
+      "length": 525
     },
     {
       "outcome": "success",
-      "return": 200.1267593096709,
-      "length": 227
+      "return": 261.09604521258734,
+      "length": 532
     },
     {
       "outcome": "success",
-      "return": 200.4307741568191,
-      "length": 222
+      "return": 256.6656941398978,
+      "length": 526
     },
     {
       "outcome": "success",
-      "return": 200.26900857314467,
-      "length": 222
+      "return": 259.3655141550116,
+      "length": 526
     },
     {
       "outcome": "success",
-      "return": 200.2661905955756,
-      "length": 215
+      "return": 257.886336655356,
+      "length": 518
     },
     {
       "outcome": "success",
-      "return": 200.20061635191087,
-      "length": 207
+      "return": 259.0478061209433,
+      "length": 512
     },
     {
       "outcome": "success",
-      "return": 199.25466095248703,
-      "length": 242
+      "return": 256.05857474403456,
+      "length": 547
     },
     {
       "outcome": "success",
-      "return": 200.65189401397947,
-      "length": 219
+      "return": 260.7748586786911,
+      "length": 523
     },
     {
       "outcome": "success",
-      "return": 199.81688151939306,
-      "length": 243
+      "return": 260.30534933973104,
+      "length": 549
     },
     {
       "outcome": "success",
-      "return": 200.19079417351168,
-      "length": 203
+      "return": 260.5912685969379,
+      "length": 507
     },
     {
       "outcome": "success",
-      "return": 200.10251583030913,
-      "length": 229
+      "return": 256.4402496435214,
+      "length": 534
     },
     {
       "outcome": "success",
-      "return": 200.76673426257912,
-      "length": 212
+      "return": 258.8528739537578,
+      "length": 516
     }
   ]
 }

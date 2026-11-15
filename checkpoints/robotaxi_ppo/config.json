@@ -3,8 +3,8 @@
   "algorithm": "PPO",
   "obs_size": 71,
   "action_size": 2,
-  "updates": 4000,
-  "resume": "/tmp/run2/pilot/model.eqx",
+  "updates": 2000,
+  "resume": "/tmp/iaeml_scaled_pilot/model.eqx",
   "gamma": 0.995,
   "lam": 0.95,
   "clip_eps": 0.2,
@@ -21,10 +21,13 @@
   "depth": 2,
   "env": {
     "map_id": 1,
-    "max_steps": 600,
+    "max_steps": 900,
     "path_length": 100,
     "fps": 60,
     "num_ray_sensors": 32,
-    "perception_radius": 5.0
+    "perception_radius": 8.0,
+    "map_scale": 3,
+    "object_radius": 1.0,
+    "collision_distance": 2.0
   }
 }

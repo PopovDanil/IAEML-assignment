@@ -9,9 +9,9 @@ stage run with seed 42 (goal discovery needs an exploratory warm-up before the
 main phase converges); `--log-every` only affects logging and best-model
 checkpointing, not the weights:
 
-    python src/train.py --seed 42 --updates 400 --log-every 100 --out /tmp/pilot
-    python src/train.py --seed 42 --updates 4000 --log-every 200 \
-        --resume /tmp/pilot/model.eqx --out checkpoints/robotaxi_ppo
+    python src/train.py --seed 42 --updates 400 --log-every 50 --out /tmp/iaeml_scaled_pilot
+    python src/train.py --seed 42 --updates 2000 --log-every 100 \
+        --resume /tmp/iaeml_scaled_pilot/model.eqx --out checkpoints/robotaxi_ppo
 
 Usage:
     python src/train.py --seed 42 --updates 2000
@@ -35,7 +35,6 @@ import jax.numpy as jnp
 import numpy as np
 from algorithms.networks import ActorCritic, select_action
 from algorithms.ppo import PPOConfig, make_optimizer, make_update
-from env.base import BaseEnv
 from env.robotaxi import RobotaxiEnv
 from jax import random
 
@@ -59,11 +58,11 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--depth", type=int, default=2)
     # environment
     p.add_argument("--map-id", type=int, default=1)
-    p.add_argument("--max-steps", type=int, default=600)
+    p.add_argument("--max-steps", type=int, default=900)
     p.add_argument("--path-length", type=int, default=100)
     p.add_argument("--fps", type=int, default=60)
     p.add_argument("--num-rays", type=int, default=32)
-    p.add_argument("--perception-radius", type=float, default=5.0)
+    p.add_argument("--perception-radius", type=float, default=8.0)
     # bookkeeping
     p.add_argument("--out", type=str, default="checkpoints/robotaxi_ppo")
     p.add_argument("--resume", type=str, default=None,
@@ -98,21 +97,16 @@ def make_env_fns(env_params, init_state, cfg: PPOConfig):
 
     def step_one(key, state, action):
         obs, state, reward, done, info = RobotaxiEnv.step(key, state, action, env_params)
-        return obs.policy_vector(env_params), state, reward, done
+        flags = {
+            "goal_reached": info["goal_reached"],
+            "collision": info["collision"],
+            "terminated": info["terminated"],
+            "truncated": info["truncated"],
+        }
+        return obs.policy_vector(env_params), state, reward, done, flags
 
     reset_batch = jax.jit(jax.vmap(reset_one))
     step_batch = jax.jit(jax.vmap(step_one))
-
-    def terminal_flags(states):
-        def one(s):
-            goal = BaseEnv._check_goal(s.agent_pos, s.goal_pos)
-            obstacles = jnp.concatenate(
-                [s.static_obstacles, s.kinematic_obstacles], axis=0
-            )
-            coll = BaseEnv._check_collisions(s.agent_pos, obstacles)
-            return jnp.logical_or(goal, coll), goal, coll
-
-        return jax.vmap(one)(states)
 
     def tree_where(cond, a, b):
         def f(x, y):
@@ -128,13 +122,15 @@ def make_env_fns(env_params, init_state, cfg: PPOConfig):
             rng, k_policy, k_env, k_reset = random.split(rng, 4)
             action, z, logp, value = select_action(model, obs, k_policy)
             env_keys = random.split(k_env, cfg.num_envs)
-            next_obs, next_states, reward, env_done = step_batch(
+            next_obs, next_states, reward, env_done, env_info = step_batch(
                 env_keys, states, action
             )
-            terminal, goal, coll = terminal_flags(next_states)
+            goal = env_info["goal_reached"]
+            coll = env_info["collision"]
+            terminal = env_info["terminated"]
 
             ep_ret = ep_ret + reward
-            timeout = jnp.logical_and(env_done, jnp.logical_not(terminal))
+            timeout = env_info["truncated"]
             metrics = {
                 "ep_ret": jnp.where(env_done, ep_ret, jnp.float32(0.0)),
                 "ep_len": jnp.where(env_done, next_states.time, jnp.int32(0)),
@@ -159,7 +155,13 @@ def make_env_fns(env_params, init_state, cfg: PPOConfig):
                 "logp_old": logp,
                 "reward": reward,
                 "value": value,
-                "mask": jnp.logical_not(terminal).astype(jnp.float32),
+                # Bootstrap through timeouts (the state is still valid), but
+                # never through goal/collision states.
+                "bootstrap_mask": jnp.logical_not(terminal).astype(jnp.float32),
+                # Stop the GAE recursion at *every* episode boundary,
+                # including timeouts; the next transition already belongs to
+                # the auto-reset episode.
+                "recursion_mask": jnp.logical_not(env_done).astype(jnp.float32),
             }
             return (new_states, new_obs, new_ep_ret, rng), (traj, metrics)
 
@@ -333,6 +335,9 @@ def main():
             "fps": args.fps,
             "num_ray_sensors": args.num_rays,
             "perception_radius": args.perception_radius,
+            "map_scale": env_params.map_scale,
+            "object_radius": env_params.object_radius,
+            "collision_distance": env_params.collision_distance,
         },
     }
     (out_dir / "config.json").write_text(json.dumps(config, indent=2))

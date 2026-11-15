@@ -22,7 +22,6 @@ import numpy as np
 from jax import random
 
 from algorithms.networks import ActorCritic, greedy_action
-from env.base import BaseEnv
 from env.robotaxi import RobotaxiEnv
 from train import randomize_init_state
 
@@ -63,14 +62,9 @@ def run_episode(model, env_params, init_state, key, randomise: bool, max_steps: 
         total_reward += float(reward)
         length += 1
         if bool(done):
-            goal = BaseEnv._check_goal(state.agent_pos, state.goal_pos)
-            obstacles = jnp.concatenate(
-                [state.static_obstacles, state.kinematic_obstacles], axis=0
-            )
-            collision = BaseEnv._check_collisions(state.agent_pos, obstacles)
-            if bool(goal):
+            if bool(info["goal_reached"]):
                 outcome = "success"
-            elif bool(collision):
+            elif bool(info["collision"]):
                 outcome = "collision"
             else:
                 outcome = "timeout"

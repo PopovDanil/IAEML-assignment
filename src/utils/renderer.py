@@ -32,14 +32,16 @@ class PygameFrontend:
         self.agent_fn = agent_fn
 
         h, w = int(env_params.map_height_width[0]), int(env_params.map_height_width[1])
-        self.CELL_SIZE = int(40 * WINDOW_SCALE)
+        world_scale = int(getattr(env_params, "map_scale", 1))
+        self.CELL_SIZE = max(1, int(40 * WINDOW_SCALE / world_scale))
         self.screen = pygame.display.set_mode((w * self.CELL_SIZE, h * self.CELL_SIZE))
         pygame.display.set_caption("2D Env Renderer")
 
-        self.COLLIDER_RADIUS_PX = self.CELL_SIZE // 2
+        object_radius = float(getattr(env_params, "object_radius", 0.5))
+        self.COLLIDER_RADIUS_PX = max(1, int(object_radius * self.CELL_SIZE))
         self.AGENT_RADIUS_PX = self.COLLIDER_RADIUS_PX
         self.GOAL_RADIUS_PX = self.COLLIDER_RADIUS_PX
-        self.OBSTACLE_SIDE_PX = self.CELL_SIZE
+        self.OBSTACLE_SIDE_PX = 2 * self.COLLIDER_RADIUS_PX
 
         self.clock = pygame.time.Clock()
         self.key = random.PRNGKey(0)

@@ -153,7 +153,7 @@ r = 2.0  * (progress(t+1) − progress(t))  progress along the stored DP route
 | route progress | 2.0 | `progress` is the arc length from the start of `path_array` to the closest point on the route | dense progress signal along the route the agent is actually following. Kept moderate so it does not dominate the terminal bonus |
 | path deviation | 3.0 | true point-to-segment distance from the car to the planned path | kept stronger than route progress so the car hugs the reference instead of cutting corners |
 | speed | 0.01 | small per-step bonus proportional to `v/8` | anti-parking nudge only; large enough to break the "sit still" tie, small enough that driving in circles does not pay |
-| goal | +150 | once, on success | ~15× a typical per-step shaping reward, so reaching the goal always dominates any shaping hack |
+| goal | +150 | once, on success | large terminal bonus that makes reaching the goal dominate any individual shaping step |
 | collision | −60 | once, on failure | deliberately *not* −1000. An overwhelming penalty makes the agent prefer to park safely forever; at −60 attempting the task still has positive expected value |
 | time | −0.02 | every step | 900 steps → −18 worst case, enough to prefer the shorter of two successful routes without outweighing the goal bonus |
 | action | −1e-3·‖a‖² | every step | removes twitchy control; at full deflection it costs 2e-3/step, i.e. noise level |

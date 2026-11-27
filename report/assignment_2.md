@@ -183,25 +183,22 @@ so the complete retraining fits in about 5.5 minutes on the RTX 4060.
 ## 3. Difficulties encountered and how I resolved them (reflection)
 
 **1. The reward, not the algorithm, was the actual blocker.**
-My first complete pipeline - PPO, hyperparameters above, jitted rollou, trained for 4 000 updates - finished at **0 % success**, every episode a timeout. However, instead of blaming PPO, i dumped the episode traces and looked at what the policy was actually doing: zero speed in 86 % of the steps, distance to goal frozen, but positive return. The agent had found the parking spot that the Euclidean progress term rewards.
+My first complete pipeline - PPO, hyperparameters above, jitted rollou, trained for 4 000 updates (everything was almost perfect) - finished at **0 % success** - every episode a timeout. However, instead of blaming PPO, i dumped the episode traces and looked at what the policy was actually doing: zero speed in 86 % of the steps, distance to goal frozen, but positive return. The agent had found the parking spot that the Euclidean progress term rewards.
 
-I rewrote the reward as dense progress along the DP route (Assignment 1), re-ran the identical 400-update warm-up, and got 93 %. The lesson I took from this is
-that a dense reward which does not correspond to the task is a stronger constraint on the final performance than any hyperparameter.
+I rewrote the reward as dense progress along the DP route, re-ran the identical 400-update warm-up, and got 93 %. The lesson I took from this is that a dense reward which does not correspond to the task is a stronger constraint on the final performance than any hyperparameter.
 
 **2. Value targets were unstable at the beginning.**
-The goal bonus of 150 was much larger than the per-step rewards, and the critic could not learn from it until the agent started reaching the goal. I addressed this with two-stage training (§1) and value clipping (value_clip_eps = 0.2) to prevent large critic updates when successful episodes first appeared. I also used an entropy coefficient of 0.005 and a minimum log σ of −1.2 to maintain exploration while reaching the goal was still rare.
+The goal bonus of 150 was much larger than the per-step rewards, and the critic could not learn from it until the agent started reaching the goal. I addressed this with two-stage training and value clipping (value_clip_eps = 0.2) to prevent large critic updates when successful episodes first appeared. I also used an entropy coefficient of 0.005 and a minimum log(sigma) of −1.2 to maintain exploration while reaching the goal was still rare.
 
 **3. Timeouts versus true terminals.**
-I spent a while with a subtly wrong GAE. The bootstrap mask and the GAE recursion mask are not the same thing: at a 900-step timeout the next state is still a valid state, so the value must bootstrap (bootstrap mask 1), but the next *stored transition* belongs to the auto-reset episode, so the recursion must stop (recursion mask 0).
+I spent a while with a subtly wrong GAE (this issue was almost impossible to find). The bootstrap mask and the GAE recursion mask are not the same thing: at a 900-step timeout the next state is still a valid state, so the value must bootstrap (bootstrap mask 1), but the next *stored transition* belongs to the auto-reset episode, so the recursion must stop (recursion mask 0).
 
-The rollout collector now stores both `bootstrap_mask = ~(goal | collision)` and `recursion_mask = ~done`. Using one mask for
-both leaks the next episode's advantage into the timeout step.
+The rollout collector now stores both `bootstrap_mask = ~(goal | collision)` and `recursion_mask = ~done`. Using one mask for both leaks the next episode's advantage into the timeout step.
 
 **4. Nondeterminism while debugging.**
-The first A/B comparison of two reward functions gave conflicting results because the seeds were not all set (numpy was, jax was not) and XLA was free to pick non-deterministic GPU reductions.
+The first A/B comparison of two reward functions gave conflicting results because the seeds were not all set (numpy was, jax was not) and XLA was free to pick non-deterministic GPU reductions. Interestingly, this was the first time I noticed the seeding issue, even though there were plenty of instances where it played a critically important role, but everything was wroking and i simply skipped them.
 
-Seeding `pyrandom`, `np.random` and `random.PRNGKey(seed)` together and enabling deterministic XLA ops made runs
-repeatable. Afterwards the same seed always produced the same curve, and the 0 % -> 93 % comparison above is an honest comparison of the reward only.
+Seeding `pyrandom`, `np.random` and `random.PRNGKey(seed)` together and enabling deterministic XLA ops made runs repeatable. Afterwards the same seed always produced the same curve, and the 0 -> 93 % comparison above is an honest comparison of the reward only. 
 
 ---
 
